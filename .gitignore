@@ -1,52 +1,19 @@
-# Compilados e arquivos binários do Java
-
-*.class
-*.jar
-*.war
-*.ear
-
-# Pastas de saída de compilação
-
+# Arquivos compilados
 bin/
-build/
 target/
-out/
+*.class
 
-# Configurações do Eclipse IDE
-
+# Configurações locais do Eclipse
 .settings/
-.classpath
-.project
-.factorypath
 
-# Configurações de outras IDEs
-
-.idea/
-*.iml
-
-# Arquivos temporários do Windows
-
+# Arquivos do sistema operacional
+.DS_Store
 Thumbs.db
-Desktop.ini
-$RECYCLE.BIN/
 
-# Arquivos temporários do Linux
-
-*~
-.nfs*
-
-# Logs e arquivos de depuração
-
+# Logs
 *.log
-.recommenders/
 
-# Arquivos de configuração local
-
+# Credenciais locais
 .env
 .env.*
-
-# Diretórios de ambiente virtual
-
-.venv/
-venv/
-env/
+!.env.example

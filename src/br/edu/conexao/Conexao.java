@@ -1,128 +1,47 @@
 package br.edu.conexao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.Connection;		//Representa uma conexão com o banco.
+import java.sql.DriverManager;	//Permite estabelecer conexões JDBC.
+import java.sql.SQLException;	//Representa erros relacionados ao acesso ao banco.
 
-public class InicializadorBanco {
-
-    private final Conexao conexao;
-
-	public InicializadorBanco(Conexao conexao) {
-		super();
-		this.conexao = conexao;
-	}
+public class Conexao {
+	
+	private static final String URL = "jdbc:mysql://localhost:3306/";
+    private static final String USUARIO = "root";
+    private static final String SENHA = "";
     
-	public boolean bancoExiste() throws SQLException {
+    public Connection getConexao() throws SQLException {
+    	return DriverManager.getConnection(URL, USUARIO, SENHA);
+    }
+    
+    public Connection getConexaoAgenda() throws SQLException {
+    	String urlAgenda = URL + "dbAgenda";
+    	
+    	return DriverManager.getConnection(urlAgenda, USUARIO, SENHA);
+    }
+    
+    public boolean testarConexao() {
+    	//Substitui o comando SQL - "SELECT 1;"
+        try (Connection conexao = getConexao()) {
+            System.out.println("Conexão com MySQL estabelecida!");
+            return true;
 
-        String sql = """
-                SELECT SCHEMA_NAME
-                FROM INFORMATION_SCHEMA.SCHEMATA
-                WHERE SCHEMA_NAME = ?
-                """;
-
-        try (Connection conn = conexao.getConexao();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, "dbAgenda");
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                return rs.next();
-            }
+        } catch (SQLException e) {
+            System.out.println("Falha na conexão com MySQL!");
+            System.out.println("Motivo: " + e.getMessage());
+            return false;
         }
     }
-	
-	public void criarBanco() throws SQLException {
+    
+    public void verificarVersao() {
 
-	    String sql = """
-	            CREATE DATABASE IF NOT EXISTS dbAgenda
-	            CHARACTER SET utf8mb4
-	            COLLATE utf8mb4_unicode_ci
-	            """;
+        try (Connection conexao = getConexao()) {
+            String versao = conexao.getMetaData().getDatabaseProductVersion();
+            //Substitui o comando SQL - "SELECT VERSION();"
+            System.out.println("Versão do MySQL: " + versao);
 
-	    try (Connection conn = conexao.getConexao();
-	         PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-	        stmt.executeUpdate();
-
-	        System.out.println("Banco de dados dbAgenda criado com sucesso!");
-	    }
-	}
-	
-	public boolean prepararBanco(boolean autorizarCriacao) throws SQLException {
-
-	    if (bancoExiste()) {
-	        System.out.println("Banco de dados dbAgenda encontrado!");
-	        return true;
-	    }
-
-	    if (!autorizarCriacao) {
-	        System.out.println("Criação do banco não autorizada.");
-	        return false;
-	    }
-
-	    criarBanco();
-
-	    return bancoExiste();
-	}
-	
-	public boolean tabelaExiste() throws SQLException {
-
-	    String sql = """
-	            SELECT TABLE_NAME
-	            FROM INFORMATION_SCHEMA.TABLES
-	            WHERE TABLE_SCHEMA = ?
-	              AND TABLE_NAME = ?
-	              AND TABLE_TYPE = 'BASE TABLE'
-	            """;
-
-	    try (Connection conn = conexao.getConexao();
-	         PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-	        stmt.setString(1, "dbAgenda");
-	        stmt.setString(2, "tbContato");
-
-	        try (ResultSet rs = stmt.executeQuery()) {
-	            return rs.next();
-	        }
-	    }
-	}
-	
-	public void criarTabela() throws SQLException {
-
-	    String sql = """
-	            CREATE TABLE IF NOT EXISTS dbAgenda.tbContato (
-	                id INT AUTO_INCREMENT PRIMARY KEY,
-	                nome VARCHAR(100) NOT NULL,
-	                cel VARCHAR(20),
-	                email VARCHAR(100)
-	            )
-	            """;
-
-	    try (Connection conn = conexao.getConexao();
-	         PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-	        stmt.executeUpdate();
-	        System.out.println("Tabela tbContato criada(!");
-	    }
-	}
-	
-	public boolean prepararTabela(boolean autorizarCriacao)
-	        throws SQLException {
-
-	    if (tabelaExiste()) {
-	        System.out.println("Tabela tbContato encontrada!");
-	        return true;
-	    }
-
-	    if (!autorizarCriacao) {
-	        System.out.println("Criação da tabela não autorizada.");
-	        return false;
-	    }
-
-	    criarTabela();
-
-	    return tabelaExiste();
-	}
+        } catch (SQLException e) {
+            System.out.println("Não foi possível verificar a versão do MySQL.");
+        }
+    }
 }
